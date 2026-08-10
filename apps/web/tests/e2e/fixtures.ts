@@ -14,6 +14,11 @@ export const test = base.extend({
     }
     const context = await chromium.launchPersistentContext(profilePath, {
       baseURL,
+      // The reviewed browser lock admits exactly the `chromium` and `ffmpeg`
+      // archives. Selecting this channel keeps headless runs on that build
+      // instead of the separately distributed headless shell, which is not
+      // admitted and would not be integrity-checked.
+      channel: "chromium",
       headless: true,
       serviceWorkers: "block",
     });

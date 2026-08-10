@@ -154,26 +154,26 @@ dev-contract: build evidence-check
 
 test-integration: dev-contract
 
+# The Playwright `webServer` entry is the single owner of the service lifecycle
+# for this gate (GOAL.md 0A.4). Starting the same services here as well produced
+# two owners of ports 4130-4133, so this target only preflights, installs the
+# admitted browsers, and hands the lifecycle to Playwright. The trailing
+# teardown is a leak guard, not the primary stop path.
 test-e2e: dev-e2e-prepare
 	@set -eu; \
 		status=0; \
-		token=.dev/tmp/test-e2e-owner-$$$$.json; \
 		cleanup() { \
 			trap - EXIT HUP INT TERM; \
-			if [ -f "$$token" ]; then \
-				if $(DEV) down --ownership-token "$$token"; then :; else \
-					cleanup_status=$$?; \
-					printf '%s\n' '[error] E2E cleanup failed' >&2; \
-					if [ "$$status" -eq 0 ]; then status=$$cleanup_status; fi; \
-				fi; \
+			if $(DEV) down --timeout 5; then :; else \
+				cleanup_status=$$?; \
+				printf '%s\n' '[error] E2E leak guard could not stop owned services' >&2; \
+				if [ "$$status" -eq 0 ]; then status=$$cleanup_status; fi; \
 			fi; \
 			exit "$$status"; \
 		}; \
 		trap 'status=$$?; cleanup' EXIT; \
 		trap 'status=130; cleanup' HUP INT TERM; \
 		$(DEV) preflight; \
-		$(DEV) up --timeout 15 --ownership-token "$$token"; \
-		$(DEV) health --timeout 5; \
 		$(PLAYWRIGHT_ENV) ./.venv/bin/python scripts/install_playwright_browsers.py; \
 		$(PLAYWRIGHT_ENV) $(PNPM) --dir apps/web test:e2e
 

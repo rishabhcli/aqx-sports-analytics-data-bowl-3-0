@@ -567,31 +567,23 @@ def _git_output(arguments: tuple[str, ...]) -> bytes:
     return result.stdout
 
 
-def _source_revision_is_current(source_commit: str) -> bool:
+def _source_revision_is_current(source_commit: str, input_paths: tuple[str, ...]) -> bool:
+    """Report whether an artifact's declared inputs still match its recorded revision.
+
+    The scope is the inputs the artifact itself names, not the whole tree. An
+    artifact is stale when one of its own inputs has uncommitted changes or has
+    changed since the recorded revision; unrelated source changes elsewhere do
+    not invalidate it, and an artifact that declares no inputs is refused rather
+    than trusted.
+    """
+    if not input_paths:
+        return False
     status = _git_output(
-        (
-            "status",
-            "--porcelain=v1",
-            "-z",
-            "--untracked-files=all",
-            "--",
-            ".",
-            ":(exclude)evidence",
-        )
+        ("status", "--porcelain=v1", "-z", "--untracked-files=all", "--", *input_paths)
     )
     if status:
         return False
-    changed_source = _git_output(
-        (
-            "diff",
-            "--name-only",
-            "-z",
-            source_commit,
-            "--",
-            ".",
-            ":(exclude)evidence",
-        )
-    )
+    changed_source = _git_output(("diff", "--name-only", "-z", source_commit, "--", *input_paths))
     return not changed_source
 
 
@@ -600,9 +592,11 @@ def _validate_source_provenance(
     *,
     source_revision_current: bool,
 ) -> None:
+    if metadata.source_tree != "clean":
+        _fail(f"evidence metadata does not claim a clean source tree: {metadata.source_commit}")
     if not source_revision_current:
         _fail(
-            "evidence metadata source revision or clean-tree claim is stale: "
+            "evidence metadata inputs are stale for their recorded revision: "
             f"{metadata.source_commit}"
         )
 
@@ -672,7 +666,7 @@ def _validate_metadata_sidecars(root_fd: int, facts: tuple[EvidenceOutput, ...])
             _fail(f"evidence artifact is missing its strict metadata sidecar: {min(primary_paths)}")
         return
     covered_paths: set[str] = set()
-    source_revisions: dict[str, bool] = {}
+    source_revisions: dict[tuple[str, tuple[str, ...]], bool] = {}
     input_budget = _InputValidationBudget()
     repository_fd = _open_repository_root()
     try:
@@ -686,15 +680,17 @@ def _validate_metadata_sidecars(root_fd: int, facts: tuple[EvidenceOutput, ...])
             metadata = _parse_metadata_payload(payload)
             if metadata.outputs != (target_fact,):
                 _fail(f"evidence metadata output binding does not match: {target}")
-            if metadata.source_commit not in source_revisions:
+            revision_key = (
+                metadata.source_commit,
+                tuple(sorted(metadata_input.path for metadata_input in metadata.inputs)),
+            )
+            if revision_key not in source_revisions:
                 if len(source_revisions) >= MAX_SOURCE_REVISIONS:
                     _fail("evidence metadata source revisions exceed the work budget")
-                source_revisions[metadata.source_commit] = _source_revision_is_current(
-                    metadata.source_commit
-                )
+                source_revisions[revision_key] = _source_revision_is_current(*revision_key)
             _validate_source_provenance(
                 metadata,
-                source_revision_current=source_revisions[metadata.source_commit],
+                source_revision_current=source_revisions[revision_key],
             )
             _validate_input_digests(repository_fd, metadata, input_budget)
             covered_paths.add(target)

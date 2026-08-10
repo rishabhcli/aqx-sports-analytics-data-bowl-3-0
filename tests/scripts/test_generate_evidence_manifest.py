@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
+import subprocess
 from pathlib import PurePosixPath
 from typing import TYPE_CHECKING
 
@@ -13,6 +15,14 @@ from scripts import evidence_server, generate_evidence_manifest
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+_DISCOVERED_GIT = shutil.which("git")
+assert _DISCOVERED_GIT is not None, "Git is required for evidence provenance tests"
+GIT_EXECUTABLE: str = _DISCOVERED_GIT
+
+# Captured before the autouse fixture stubs it, so the provenance rule itself can
+# be measured against a real repository rather than against the stub.
+source_revision_is_current = generate_evidence_manifest._source_revision_is_current  # noqa: SLF001
 
 
 def _artifact_payload(value: str = "verified") -> bytes:
@@ -115,7 +125,7 @@ def _stable_repository_provenance(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
         generate_evidence_manifest,
         "_source_revision_is_current",
-        lambda source_commit: source_commit == "a" * 40,
+        lambda source_commit, _input_paths: source_commit == "a" * 40,
     )
 
 
@@ -451,6 +461,79 @@ def test_generator_bounds_total_verified_input_bytes(
         generate_evidence_manifest.build_manifest(tmp_path)
 
 
+def _git(repository: Path, *arguments: str) -> str:
+    completed = subprocess.run(  # noqa: S603 - fixed executable and argument list.
+        (
+            GIT_EXECUTABLE,
+            "-C",
+            str(repository),
+            "-c",
+            "user.name=Evidence Provenance Fixture",
+            "-c",
+            "user.email=evidence@example.invalid",
+            *arguments,
+        ),
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return completed.stdout.strip()
+
+
+@pytest.fixture
+def provenance_repository(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Build a two-file repository the provenance check can be measured against."""
+    repository = tmp_path / "provenance"
+    repository.mkdir()
+    _git(repository, "init", "--quiet")
+    (repository / "declared-input.txt").write_text("declared\n", encoding="utf-8")
+    (repository / "unrelated-source.txt").write_text("unrelated\n", encoding="utf-8")
+    _git(repository, "add", "--all")
+    _git(repository, "commit", "--quiet", "--message=fixture")
+    monkeypatch.setattr(generate_evidence_manifest, "REPOSITORY_ROOT", repository)
+    return repository
+
+
+def test_provenance_is_scoped_to_the_artifacts_declared_inputs(
+    provenance_repository: Path,
+) -> None:
+    """An unrelated source change must not invalidate an artifact it cannot affect."""
+    recorded = _git(provenance_repository, "rev-parse", "HEAD")
+
+    assert source_revision_is_current(recorded, ("declared-input.txt",))
+
+    (provenance_repository / "unrelated-source.txt").write_text("changed\n", encoding="utf-8")
+    _git(provenance_repository, "add", "--all")
+    _git(provenance_repository, "commit", "--quiet", "--message=unrelated change")
+
+    assert source_revision_is_current(recorded, ("declared-input.txt",))
+
+
+@pytest.mark.parametrize("commit_the_change", [False, True])
+def test_changing_a_declared_input_makes_the_artifact_stale(
+    provenance_repository: Path,
+    *,
+    commit_the_change: bool,
+) -> None:
+    """Both an uncommitted and a committed input change must invalidate the artifact."""
+    recorded = _git(provenance_repository, "rev-parse", "HEAD")
+    (provenance_repository / "declared-input.txt").write_text("mutated\n", encoding="utf-8")
+    if commit_the_change:
+        _git(provenance_repository, "add", "--all")
+        _git(provenance_repository, "commit", "--quiet", "--message=input change")
+
+    assert not source_revision_is_current(recorded, ("declared-input.txt",))
+
+
+def test_an_artifact_declaring_no_inputs_is_never_current(
+    provenance_repository: Path,
+) -> None:
+    """An artifact with nothing to compare cannot be trusted by default."""
+    recorded = _git(provenance_repository, "rev-parse", "HEAD")
+
+    assert not source_revision_is_current(recorded, ())
+
+
 def test_generator_refuses_false_clean_tree_provenance(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -459,7 +542,7 @@ def test_generator_refuses_false_clean_tree_provenance(
     monkeypatch.setattr(
         generate_evidence_manifest,
         "_source_revision_is_current",
-        lambda _source_commit: False,
+        lambda _source_commit, _input_paths: False,
     )
 
     with pytest.raises(generate_evidence_manifest.ManifestGenerationError, match="stale"):

@@ -20365,7 +20365,7 @@
   ],
   "schema_version": "dependency-audit-evidence/v1",
   "source": {
-    "commit": "6195d97902d2e62206bfa259bc24b3c10b2f8bf2",
+    "commit": "b874f2e3f451b0ffe495a6ead66a6173e95dde97",
     "files": [
       {
         "path": ".github/workflows/verify-all.yml",
@@ -20429,7 +20429,7 @@
       },
       {
         "path": "scripts/install_playwright_browsers.py",
-        "sha256": "beb124f2ae14ad8db53b7fe39dc15f33cd7061340310990bce64ea9ee6d6a352"
+        "sha256": "644ef9a5598d73fb8529a2ddcdbd0ba2ef49f85dba757a1497b05fa99aa63c33"
       },
       {
         "path": "scripts/toolchain.sh",
@@ -20450,6 +20450,6 @@
         "sha256": "3a0cbd170234c3e8ae8a39365fc71ec8481d18828af793b1a0be57f5008042d8"
       }
     ],
-    "tree_sha256": "bb1dfdedcf4836cb7d6013b020eea40be3853f21f583b485744edc925648ce62"
+    "tree_sha256": "eb86c8dd3d7ffced50a76188faf2698f509b0333a0ccbf9e5e48f85ca555177d"
   }
 }

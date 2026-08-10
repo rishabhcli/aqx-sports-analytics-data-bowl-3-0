@@ -71,7 +71,7 @@
     },
     {
       "path": "scripts/install_playwright_browsers.py",
-      "sha256": "beb124f2ae14ad8db53b7fe39dc15f33cd7061340310990bce64ea9ee6d6a352"
+      "sha256": "644ef9a5598d73fb8529a2ddcdbd0ba2ef49f85dba757a1497b05fa99aa63c33"
     },
     {
       "path": "scripts/toolchain.sh",
@@ -87,7 +87,7 @@
       "bytes": 3809,
       "media_type": "text/markdown",
       "path": "dependencies/dependency-audit.md",
-      "sha256": "dfb820496c31ec0ea24436659afdaaf77d30ee7b5ad2f007435323ac8d66e4a1"
+      "sha256": "b6158121db176c94ec09d7448bccb1dbdee4f0b1cdb09da7af5eedddd43acb31"
     }
   ],
   "producer_command": "./scripts/toolchain.sh uv run --locked python scripts/dependency_audit.py --update",
@@ -101,7 +101,7 @@
     "reason_if_none": "The dependency audit is deterministic and consumes no random source.",
     "value": "none"
   },
-  "source_commit": "6195d97902d2e62206bfa259bc24b3c10b2f8bf2",
+  "source_commit": "b874f2e3f451b0ffe495a6ead66a6173e95dde97",
   "source_tree": "clean",
   "threshold_or_oracle": "dependency-audit/oracle-v1: exact direct declarations and immutable action refs; complete hashed registry lock closure; complete nonblocking manual reviews; generated_at_utc equals the latest exact-version advisory assessment snapshot; conditional records permit local bootstrap only and block release",
   "toolchain": {

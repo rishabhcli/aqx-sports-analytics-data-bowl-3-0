@@ -1,0 +1,4 @@
+schema-version = 1
+import-prefix = "packages.geometry"
+owner = "back-line-geometry-visibility-and-uncertainty"
+allowed-domain-imports = ["packages.data"]

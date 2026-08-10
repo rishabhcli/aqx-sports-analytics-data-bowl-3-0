@@ -1,0 +1,19 @@
+{
+  "name": "aqx-sports-analytics-data-bowl-3-0",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@11.9.0+sha512.bd682d5d03fe525ef7c9fd6780c6884d1e756ac4c9c9fe00c538782824310dcf90e3ddc4f53835f06dfaebd5085e41855e0bcbb3b60de2ac5bbab89e5036f03b",
+  "engines": {
+    "node": "24.19.0",
+    "pnpm": "11.9.0"
+  },
+  "scripts": {
+    "build:web": "pnpm --dir apps/web build",
+    "check:web": "pnpm --dir apps/web format:check && pnpm --dir apps/web lint && pnpm --dir apps/web typecheck",
+    "format:web": "pnpm --dir apps/web format",
+    "format:check:web": "pnpm --dir apps/web format:check",
+    "test:web": "pnpm --dir apps/web test",
+    "test:e2e": "pnpm --dir apps/web test:e2e",
+    "audit:web": "pnpm audit --audit-level high"
+  }
+}

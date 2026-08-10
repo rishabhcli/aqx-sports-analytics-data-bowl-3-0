@@ -1,0 +1,1 @@
+"""FastAPI artifact query service."""

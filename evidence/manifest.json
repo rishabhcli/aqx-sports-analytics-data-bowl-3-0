@@ -1,0 +1,6 @@
+{
+  "artifacts": [],
+  "producer_command": "make evidence-manifest",
+  "schema_version": "evidence-manifest/v1",
+  "seed": "none"
+}

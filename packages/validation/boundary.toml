@@ -1,0 +1,9 @@
+schema-version = 1
+import-prefix = "packages.validation"
+owner = "held-out-offside-validation-baselines-and-sensitivity"
+allowed-domain-imports = [
+  "packages.data",
+  "packages.phases",
+  "packages.geometry",
+  "packages.aggregation",
+]

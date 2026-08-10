@@ -1,6 +1,8 @@
 # AQX Sports Analytics Data Bowl 3.0: Winning Idea Dossier
 
-> **Status:** Idea selected; no product name assigned; no implementation started.
+> **Status:** Idea selected; no product name assigned; Tier-0 foundation in
+> progress. No football metric, evaluation result, or production deployment is
+> implemented or claimed yet; see `README.md` for the current executable state.
 > **Submission deadline:** August 15, 2026 at 11:45 PM PT.
 > **Ground truth:** [HACKATHON.md](./HACKATHON.md) remains authoritative for rules, form fields, eligibility, and links.
 
@@ -146,6 +148,15 @@ Validation is the part that makes this defensible. StatsBomb event data records 
 ## Build order
 
 Front-loaded so an end-to-end path exists in 24 hours and everything after is improvement.
+
+> **Authority clarification (2026-08-10):** the day-by-day prose below is a
+> historical brainstorming schedule, not permission to ship hardcoded analysis,
+> add conceded-chance linkage, drop held-out offside validation, or switch to a
+> different product. `adr/ADR-0001-python-fastapi-react-toolchain.md` resolves
+> the hardcoded-artifact conflict in favor of `AGENTS.md`; the canonical scope
+> and non-waivable gates remain those in `AGENTS.md`, `README.md`, and `GOAL.md`.
+> A failed kill test is recorded evidence that changes the method within that
+> scope; it is not authority to hide the result or silently waive validation.
 
 ### Day 1 (today). Pull the open-data repo. Confirm which competitions carry 360 and how many matches that is. Load one match, extract freeze frames, naive OLS line fit, render one frozen frame with the line and residuals drawn. Ugly is fine, hardcoded is fine. You now have a shippable artifact.
 

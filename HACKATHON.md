@@ -2,7 +2,9 @@
 
 > Reference dossier for the Devpost hackathon this repo submits to.
 > Generated Aug 9, 5:19 PM PT. Devpost account `risban933`.
-> **This repo has no project name and no code yet by design.**
+> **Snapshot note:** no project name has been assigned. At dossier capture time
+> the repository had no code; the current Tier-0 foundation status is recorded
+> truthfully in `README.md` and must not be inferred from this dated snapshot.
 
 ## At a glance
 
@@ -11,7 +13,7 @@
 | **Hackathon** | AQX Sports Analytics Data Bowl 3.0 |
 | **Devpost URL** | https://aqxanalyticsthree.devpost.com/ |
 | **Devpost challenge ID** | 30905 |
-| **Submission deadline** | **Aug 15, 11:45 PM PT** (6 days out) |
+| **Submission deadline** | **Aug 15, 2026, 11:45 PM PT** |
 | **Deadline (ISO)** | 2026-08-16T02:45:00-04:00 |
 | **Prize pool (as listed)** | $50 |
 | **Registration status** | ✅ Registered |
@@ -304,7 +306,7 @@ $50+ in prizes
 
 ## Submission checklist
 
-- [ ] Decide the project concept
+- [x] Decide the project concept — the final decision is recorded in `WINNING_IDEA.md`
 - [ ] Project name (<= 60 chars)
 - [ ] Elevator pitch (<= 200 chars)
 - [ ] Thumbnail image (3:2)

@@ -1,0 +1,4 @@
+schema-version = 1
+import-prefix = "packages.phases"
+owner = "possession-and-defensive-phase-classification"
+allowed-domain-imports = ["packages.data"]

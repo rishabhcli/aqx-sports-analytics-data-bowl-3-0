@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "composite": true,
+    "skipLibCheck": false,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "allowImportingTsExtensions": true,
+    "strict": true,
+    "noEmit": true,
+    "types": ["node"],
+    "tsBuildInfoFile": "../../.dev/cache/typescript/node.tsbuildinfo"
+  },
+  "include": [
+    "eslint.config.js",
+    "playwright.config.ts",
+    "runtime-boundary.ts",
+    "vite.config.ts",
+    "tests/e2e/**/*.ts"
+  ]
+}

@@ -1,0 +1,29 @@
+# Repository-local development runtime state
+.dev/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.hypothesis/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# JavaScript and browser tooling
+node_modules/
+*.tsbuildinfo
+playwright-report/
+test-results/
+coverage/
+
+# Build outputs
+dist/
+apps/web/dist/
+
+# Local editor and OS state
+.DS_Store
+.idea/
+.vscode/

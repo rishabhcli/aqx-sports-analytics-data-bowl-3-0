@@ -1,0 +1,11 @@
+schema-version = 1
+import-prefix = "packages.data"
+owner = "provider-adapter-and-normalized-data-contracts"
+allowed-domain-imports = []
+
+[subareas]
+contracts = "transport-free validated provider-neutral schemas"
+adapters = "provider translation; external objects never escape"
+
+[subarea-import-allowlists]
+adapters = []

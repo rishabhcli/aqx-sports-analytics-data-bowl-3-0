@@ -1,0 +1,177 @@
+[project]
+name = "aqx-sports-analytics-data-bowl-3-0"
+version = "0.1.0"
+description = "Reproducible football back-line coordination analytics"
+requires-python = "==3.13.*"
+dependencies = [
+    "fastapi==0.141.1",
+    "pydantic==2.13.4",
+    "pydantic-settings==2.15.0",
+    "uvicorn==0.52.1",
+]
+
+[dependency-groups]
+build = [
+    "hatchling==1.31.0",
+]
+dev = [
+    "httpx2==2.10.0",
+    "hypothesis==6.165.2",
+    "mypy==2.3.0",
+    "pip-audit==2.10.1",
+    "pytest==9.1.1",
+    "pytest-cov==7.1.0",
+    "ruff==0.16.2",
+]
+
+[tool.uv]
+package = true
+required-version = "==0.12.3"
+
+[build-system]
+requires = ["hatchling==1.31.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["services"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "services",
+  "pyproject.toml",
+  "README.md",
+  "LICENSE",
+]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+cache-dir = ".dev/cache/ruff"
+extend-exclude = [".dev"]
+
+[tool.ruff.format]
+docstring-code-format = true
+line-ending = "lf"
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+  "COM812", # Conflicts with the formatter's trailing-comma policy.
+  "CPY001", # Copyright ownership is unassigned; do not fabricate a notice.
+  "D203",   # Incompatible with D211; use no blank line before class docstrings.
+  "D213",   # Incompatible with D212; summary starts on the opening line.
+  "E111",   # Formatter owns indentation.
+  "E114",   # Formatter owns comment indentation.
+  "E117",   # Formatter owns over-indentation.
+  "ISC001", # Formatter owns implicit string concatenation wrapping.
+  "ISC002", # Formatter owns implicit string concatenation wrapping.
+  "Q000",   # Formatter owns quote style.
+  "Q001",   # Formatter owns multiline quote style.
+  "Q002",   # Formatter owns docstring quote style.
+  "Q003",   # Formatter owns avoidable escaped quotes.
+  "W191",   # Formatter uses spaces for indentation.
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = [
+  "S101", # pytest assertions are the test oracle.
+]
+"tests/test_dev_runtime.py" = [
+  "EM101",  # Injected exception text is a stable failure-path oracle.
+  "S101",   # pytest assertions are the test oracle.
+  "S106",   # Process start tokens are identities, never credentials.
+  "SLF001", # Supervisor tests intentionally attack private process primitives.
+  "TRY003", # Injected exception text is deliberately created at the fault site.
+]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+warn_unreachable = true
+warn_unused_configs = true
+show_error_codes = true
+show_error_context = true
+pretty = true
+namespace_packages = true
+explicit_package_bases = true
+cache_dir = ".dev/cache/mypy"
+exclude = ["^\\.dev/", "^\\.venv/"]
+enable_error_code = [
+  "explicit-override",
+  "ignore-without-code",
+  "mutable-override",
+  "possibly-undefined",
+  "redundant-expr",
+  "truthy-bool",
+  "truthy-iterable",
+  "unused-awaitable",
+]
+
+[tool.pytest.ini_options]
+minversion = "8.4"
+testpaths = ["tests"]
+cache_dir = ".dev/cache/pytest"
+addopts = [
+  "--strict-config",
+  "--strict-markers",
+  "--showlocals",
+  "--tb=short",
+]
+xfail_strict = true
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+data_file = ".dev/cache/coverage/.coverage"
+
+[tool.coverage.json]
+output = ".dev/tmp/python-coverage.json"
+
+[tool.aqx.boundaries]
+domain-roots = [
+  "packages/data",
+  "packages/phases",
+  "packages/geometry",
+  "packages/aggregation",
+  "packages/validation",
+]
+application-import-prefixes = ["apps", "services"]
+allowed-import-prefixes = [
+  "__future__",
+  "abc",
+  "array",
+  "base64",
+  "bisect",
+  "calendar",
+  "collections",
+  "contextlib",
+  "copy",
+  "csv",
+  "dataclasses",
+  "datetime",
+  "decimal",
+  "enum",
+  "fractions",
+  "functools",
+  "hashlib",
+  "heapq",
+  "io",
+  "itertools",
+  "json",
+  "math",
+  "numbers",
+  "operator",
+  "pathlib",
+  "re",
+  "statistics",
+  "string",
+  "struct",
+  "textwrap",
+  "types",
+  "typing",
+  "uuid",
+  "numpy",
+  "pandas",
+  "polars",
+  "pydantic",
+  "scipy",
+]

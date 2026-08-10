@@ -6,7 +6,14 @@
 
 ## Repository status
 
-Implementation has not started. The repository currently contains the authoritative product and competition specifications. This README defines the production target that future code must satisfy; it does not claim that planned commands or components already exist.
+The Tier-0 foundation is under active implementation and is **not yet in
+production**. The repository now contains pinned Python and JavaScript
+toolchains, strict boundary checks, a loopback-only API/viewer/evidence runtime,
+an ownership-aware supervisor, and executable unit/browser gates. It does not
+yet contain the football analysis pipeline or a supported analysis artifact.
+The current revision has not passed the complete clean-checkout `make
+verify-all`, dependency-admission, lifecycle, evidence, CI, or production gates,
+so none of those outcomes is claimed here.
 
 | Document | Authority |
 |---|---|
@@ -14,6 +21,8 @@ Implementation has not started. The repository currently contains the authoritat
 | [WINNING_IDEA.md](./WINNING_IDEA.md) | Selected concept, hard technical core, validation, build order, demo and risk analysis |
 | [README.md](./README.md) | Product contract, architecture, production and release expectations |
 | [AGENTS.md](./AGENTS.md) | Binding implementation rules for every coding agent working in this repository |
+| [GOAL.md](./GOAL.md) | Standing execution order, Tier ladder, evidence rules, production definition, and epoch engine |
+| [`adr/`](./adr/) | Accepted architecture and security-boundary decisions; later changes require a superseding ADR |
 
 If these documents disagree, preserve the external requirements in HACKATHON.md, then the product intent in WINNING_IDEA.md, and resolve the conflict explicitly in an ADR instead of guessing.
 
@@ -50,7 +59,7 @@ A non-goal may become part of the product only after the core release gates pass
 
 Batch analysis produces immutable match/frame artifacts; the UI reads versioned outputs. Online serving never recomputes hidden features differently from evaluation jobs.
 
-### Planned component boundaries
+### Component boundaries
 
 | Area | Production responsibility |
 |---|---|
@@ -64,7 +73,12 @@ Batch analysis produces immutable match/frame artifacts; the UI reads versioned 
 
 Dependencies should flow from applications/adapters toward typed domain packages. Domain logic must remain testable without UI, network, cloud credentials, or third-party services. Infrastructure code may assemble components but must not become the only place where product invariants are enforced.
 
-### Target technology foundation
+Tier 0 currently enforces these owners with strict `boundary.toml` manifests,
+direction/cycle tests, and positive external-import allowlists. The domain
+packages intentionally contain no analytical implementation yet; their mere
+directories are not presented as a completed product capability.
+
+### Selected technology foundation
 
 - Python data pipeline using Polars/Pandas, NumPy/SciPy, PyTorch only if required
 - Typed dataset schemas and reproducible feature jobs
@@ -136,14 +150,19 @@ Performance budgets must be set before optimization and enforced in CI for suppo
 
 Accessibility is a release gate, not a polish task. The production interface must include semantic structure, keyboard support, visible focus, sufficient contrast, non-color status cues, reduced-motion behavior where relevant, zoom/reflow, readable errors, and an equivalent representation for information conveyed through canvas, charts, audio, maps, camera, or animation.
 
-## Planned repository layout
+## Current and contracted repository layout
 
 ```text
 /
 ├── README.md                 # Product and operating contract
 ├── AGENTS.md                 # Binding implementation rules for coding agents
+├── GOAL.md                   # Standing execution and evidence contract
 ├── HACKATHON.md              # External rules and submission facts
 ├── WINNING_IDEA.md           # Selected product/technical blueprint
+├── Makefile                  # Canonical public command graph
+├── adr/                      # Accepted decisions
+├── docs/                     # Threat model, evidence protocol, dependency register
+├── evidence/                 # Generated allowlisted evidence only
 ├── packages/data/
 ├── packages/phases/
 ├── packages/geometry/
@@ -152,27 +171,30 @@ Accessibility is a release gate, not a polish task. The production interface mus
 ├── services/api/
 ├── apps/web/
 ├── tests/                    # Unit, property, integration, E2E, resilience
-├── docs/                     # ADRs, threat model, runbooks, evaluation
-└── infra/                    # Reproducible deployment and environment policy
+└── scripts/                  # Audited local lifecycle/evidence/tooling commands
 ```
 
 This is a boundary contract, not a command to create empty directories. Add a directory when it owns working code, tests, and documentation.
 
 ## Development command contract
 
-No commands are advertised as working until the corresponding toolchain is committed. The first production scaffold must expose one documented, cross-platform command surface, preferably through a checked-in task runner or Makefile:
+The checked-in root `Makefile` is the sole public command surface. These targets
+exist, but a target is not promoted to supported until its current clean-checkout
+evidence is admitted in `SUPPORT_MATRIX.md`:
 
 | Command | Required behavior |
 |---|---|
-| `bootstrap` | Verify tool versions, install locked dependencies, initialize only local non-secret state |
-| `check` | Format check, lint, type/static analysis, schema/config validation |
-| `test` | Deterministic unit and property suites |
-| `test-integration` | Real boundary tests using isolated local/test dependencies |
-| `test-e2e` | Supported user workflows and failure states |
-| `eval` | Reproduce committed domain evaluation and metrics |
-| `build` | Produce release artifacts from a clean checkout |
-| `run-local` | Start the complete local system or a documented production-equivalent subset |
-| `release-check` | Run all blocking gates, artifact/SBOM generation, and policy checks |
+| `make bootstrap` | Verify exact tools, then install only locked dependencies into repository-local state |
+| `make check` | Format check, lint, type/static analysis, and boundary validation |
+| `make test` | Deterministic Python and web unit/property suites |
+| `make test-integration` | Real fixed-port lifecycle and boundary contracts |
+| `make test-e2e` | Production-build viewer success, refusal, security, and accessibility states |
+| `make dependency-audit` | Fail closed on lock, integrity, admission-review, advisory, and evidence drift |
+| `make evidence-manifest` / `make evidence-check` | Generate or non-mutatingly verify the allowlisted evidence index |
+| `make build` | Produce the Python and web artifacts from locked inputs |
+| `make dev:preflight` / `make dev:up` / `make dev:health` / `make dev:down` | Inspect and operate only repository-owned listeners in `4130-4139` |
+| `make verify-all` | Canonical Tier-0 aggregate; `make full-verify` is an exact alias |
+| `make eval` / `make release-check` | Intentionally fail until the later analytical/evaluation tiers exist |
 
 A new contributor should be able to move from a clean checkout to a verified local system without tribal knowledge.
 
@@ -216,4 +238,4 @@ HACKATHON.md contains the live form links and exact requirements. WINNING_IDEA.m
 
 ## Contributing
 
-Read AGENTS.md before changing code. Keep changes narrowly scoped, add or update tests with behavior, record architecture/security decisions in ADRs, and never weaken an invariant to make a demo pass. No product name, logo, pricing claim, medical/legal claim, partner claim, or benchmark result should be invented without explicit evidence and user approval.
+Read the authority chain in `AGENTS.md` before changing code. Keep changes narrowly scoped, add or update tests with behavior, record architecture/security decisions in `adr/`, and never weaken an invariant to make a demo pass. No product name, logo, pricing claim, medical/legal claim, partner claim, or benchmark result should be invented without explicit evidence and user approval.

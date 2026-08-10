@@ -1,0 +1,4 @@
+schema-version = 1
+import-prefix = "packages.aggregation"
+owner = "comparable-context-and-player-team-summaries"
+allowed-domain-imports = ["packages.data", "packages.phases", "packages.geometry"]

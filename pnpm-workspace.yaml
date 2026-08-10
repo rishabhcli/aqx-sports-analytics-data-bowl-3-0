@@ -1,0 +1,11 @@
+packages:
+  - "apps/*"
+
+minimumReleaseAge: 1440
+minimumReleaseAgeExclude:
+  - "@playwright/test"
+  - "playwright"
+  - "playwright-core"
+
+strictPeerDependencies: true
+

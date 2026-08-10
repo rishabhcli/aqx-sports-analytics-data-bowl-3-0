@@ -1,0 +1,47 @@
+{
+  "schema_version": "playwright-browser-lock/v1",
+  "package": {
+    "name": "playwright-core",
+    "version": "1.62.1",
+    "integrity": "sha512-wPYSwEBJY9GHraISXqyqtx0na0LpO3XEX7jNDhntbex7tzUS7kLnZsOlFruFJB4Hi/rhDMjXGqHewDZ68nYZVw=="
+  },
+  "install_command": "./.venv/bin/python scripts/install_playwright_browsers.py",
+  "artifacts": [
+    {
+      "name": "chromium",
+      "revision": "1234",
+      "version": "151.0.7922.34",
+      "platform": "macos-arm64",
+      "url": "https://cdn.playwright.dev/builds/cft/151.0.7922.34/mac-arm64/chrome-mac-arm64.zip",
+      "sha256": "01a23ef9501b2745e0c2944c2e583207e6f6132d8d91c3a87ff65b5079e438ef",
+      "bytes": 187406357
+    },
+    {
+      "name": "chromium",
+      "revision": "1234",
+      "version": "151.0.7922.34",
+      "platform": "ubuntu-24.04-x86_64",
+      "url": "https://cdn.playwright.dev/builds/cft/151.0.7922.34/linux64/chrome-linux64.zip",
+      "sha256": "ae8736ac28bc69278551500f219fc749575648263c43ec5990749eff43b9fcf8",
+      "bytes": 193282658
+    },
+    {
+      "name": "ffmpeg",
+      "revision": "1011",
+      "version": "not-applicable",
+      "platform": "macos-arm64",
+      "url": "https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1011/ffmpeg-mac-arm64.zip",
+      "sha256": "7d77eb0d44b59acc4065faa2476c0df1a242cc904c346f820626818c953c5277",
+      "bytes": 1097141
+    },
+    {
+      "name": "ffmpeg",
+      "revision": "1011",
+      "version": "not-applicable",
+      "platform": "ubuntu-24.04-x86_64",
+      "url": "https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1011/ffmpeg-linux.zip",
+      "sha256": "ebc74fc5b94830176a3c2914ae96bd8bc7f6a91f4f33890230f84a172ee61ccc",
+      "bytes": 2376500
+    }
+  ]
+}

@@ -67,7 +67,7 @@
     },
     {
       "path": "scripts/dependency_audit.py",
-      "sha256": "b86921dd55b19fa925d3a0ca2d841be5cf3f806ccb93b8c83cc0ea66873546d3"
+      "sha256": "d2a89fb0325dda9afbefa8cb73cb00ad17b9f0884e2b622cf9ac50e7fb5738f1"
     },
     {
       "path": "scripts/install_playwright_browsers.py",
@@ -87,7 +87,7 @@
       "bytes": 174,
       "media_type": "text/plain",
       "path": "dependencies/dependency-audit.sha256",
-      "sha256": "63eb7d4f9b6a6e8f037b5d4082f300c6c90daeb6019b028d040f35186726ff93"
+      "sha256": "c4cd7e0fcc28c306f469fa24d0b4de8c6cd5c5879c399d54874e1c24d51f8d6c"
     }
   ],
   "producer_command": "./scripts/toolchain.sh uv run --locked python scripts/dependency_audit.py --update",
@@ -101,7 +101,7 @@
     "reason_if_none": "The dependency audit is deterministic and consumes no random source.",
     "value": "none"
   },
-  "source_commit": "22916f173ff0dcb53951f815e5241e24469d5dce",
+  "source_commit": "765dcca87f9bacab4d9ed06e05b9517b19493d82",
   "source_tree": "clean",
   "threshold_or_oracle": "dependency-audit/oracle-v1: exact direct declarations and immutable action refs; complete hashed registry lock closure; complete nonblocking manual reviews; generated_at_utc equals the latest exact-version advisory assessment snapshot; conditional records permit local bootstrap only and block release",
   "toolchain": {

@@ -2,8 +2,8 @@
 
 - Producer: `./scripts/toolchain.sh uv run --locked python scripts/dependency_audit.py --update`
 - Producer version: `dependency-audit/v1`
-- Source commit: `765dcca87f9bacab4d9ed06e05b9517b19493d82`
-- Source tree SHA-256: `be71d076d7c22ae2ea507fdb6478b2eef0765dcb92015da090bf1804875d3628`
+- Source commit: `5a74d5cfb5c77528a76d90dbeb0ed6847e6867d2`
+- Source tree SHA-256: `774f14268309ffc1af087e995482e33e72263b8037e8068974520661a131a8e4`
 - Closure: 633 nodes and 875 edges
 - Reviewed direct records: 44
 - Conditional records: 44

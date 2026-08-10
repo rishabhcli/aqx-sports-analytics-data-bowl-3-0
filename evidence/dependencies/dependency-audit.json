@@ -20365,7 +20365,7 @@
   ],
   "schema_version": "dependency-audit-evidence/v1",
   "source": {
-    "commit": "765dcca87f9bacab4d9ed06e05b9517b19493d82",
+    "commit": "5a74d5cfb5c77528a76d90dbeb0ed6847e6867d2",
     "files": [
       {
         "path": ".github/workflows/verify-all.yml",
@@ -20385,7 +20385,7 @@
       },
       {
         "path": "Makefile",
-        "sha256": "c8c1f3ff6e676c9f20293974ebe2ba10e689bb5d4f1ca6c7ab2443a793e946c5"
+        "sha256": "89665de33672b4a0d9dac440a60e98845e785e71364ba150c1b5f817a833c02b"
       },
       {
         "path": "SUPPORT_MATRIX.md",
@@ -20450,6 +20450,6 @@
         "sha256": "3a0cbd170234c3e8ae8a39365fc71ec8481d18828af793b1a0be57f5008042d8"
       }
     ],
-    "tree_sha256": "be71d076d7c22ae2ea507fdb6478b2eef0765dcb92015da090bf1804875d3628"
+    "tree_sha256": "774f14268309ffc1af087e995482e33e72263b8037e8068974520661a131a8e4"
   }
 }

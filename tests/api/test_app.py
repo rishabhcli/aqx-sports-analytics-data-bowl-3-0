@@ -19,6 +19,7 @@ from services.api.models import RepositoryStatusResponse
 UUID_HEX_LENGTH = 32
 TEST_INSTANCE_ID: Final = "test-run-0001"
 PRIVATE_MODE: Final = 0o700
+EXPECTED_API_PORT: Final = 4130
 
 
 @pytest.fixture
@@ -342,6 +343,56 @@ def test_configuration_refuses_foreign_port(repository_root: Path) -> None:
         ApiSettings(port=4134, artifact_root=artifact_root)  # type: ignore[arg-type]
     with pytest.raises(ValidationError):
         ApiSettings(port=8000, artifact_root=artifact_root)  # type: ignore[arg-type]
+
+
+def test_supervised_environment_port_string_is_accepted(
+    repository_root: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The supervisor can only export text, so the exact port must parse from a string."""
+    monkeypatch.setenv("AQX_PORT", "4130")
+
+    settings = ApiSettings(
+        environment=RuntimeEnvironment.TEST,
+        artifact_root=_artifact_root(repository_root, create=False),
+    )
+
+    assert settings.port == EXPECTED_API_PORT
+
+
+@pytest.mark.parametrize(
+    "port_text",
+    [
+        "4131",
+        "4133",
+        "8000",
+        "0",
+        "65536",
+        "04130",
+        "+4130",
+        "-4130",
+        " 4130",
+        "4130 ",
+        "4130.0",
+        "0x1022",
+        "4_130",
+        "",
+        "٤١٣٠",
+    ],
+)
+def test_environment_port_string_outside_the_exact_contract_is_refused(
+    repository_root: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    port_text: str,
+) -> None:
+    """String parsing admits one canonical port; it never widens the exact-port rule."""
+    monkeypatch.setenv("AQX_PORT", port_text)
+
+    with pytest.raises(ValidationError):
+        ApiSettings(
+            environment=RuntimeEnvironment.TEST,
+            artifact_root=_artifact_root(repository_root, create=False),
+        )
 
 
 def test_configuration_canonicalizes_only_private_artifact_root(repository_root: Path) -> None:

@@ -12,11 +12,16 @@ PYTHON_ENV := TMPDIR=$(CURDIR)/.dev/tmp PYTHONHASHSEED=$(PYTHON_SEED) HYPOTHESIS
 PLAYWRIGHT_ENV := PLAYWRIGHT_BROWSERS_PATH=$(CURDIR)/.dev/cache/ms-playwright
 DEV := ./.venv/bin/python scripts/dev.py
 
-.PHONY: bootstrap build build-python build-web check dependency-audit dependency-preflight dev-contract \
-	dev\:down dev\:e2e-prepare dev\:e2e-server dev\:health dev\:preflight dev\:up evidence-check \
-	evidence-manifest eval format format-check format-write full-verify lint \
+.PHONY: FORCE bootstrap build build-python build-web check dependency-audit dependency-preflight \
+	dev-contract dev-down dev-e2e-prepare dev-e2e-server dev-health dev-preflight dev-up \
+	evidence-check evidence-manifest eval format format-check format-write full-verify lint \
 	release-check run-local test test-e2e test-integration toolchain-check \
 	typecheck verify-all
+
+# An always-out-of-date prerequisite. GNU Make 3.81 refuses `.PHONY: dev:up` as a
+# parse error and treats `.PHONY: dev\:up` as a differently named target, so the
+# public colon-form entry points below cannot be marked phony directly.
+FORCE:
 
 toolchain-check:
 	$(TOOLCHAIN) verify
@@ -34,11 +39,11 @@ format: format-write
 
 format-write: bootstrap
 	$(UV_RUN) ruff format .
-	$(PNPM) format:web
+	$(PNPM) --dir apps/web format
 
 format-check: bootstrap
 	$(UV_RUN) ruff format --check .
-	$(PNPM) format:check:web
+	$(PNPM) --dir apps/web format:check
 
 lint: bootstrap
 	$(UV_RUN) ruff check .
@@ -51,7 +56,7 @@ typecheck: bootstrap
 
 test: bootstrap
 	$(PYTHON_ENV) $(UV_RUN) pytest
-	$(PNPM) test:web
+	$(PNPM) --dir apps/web test
 
 build-python: bootstrap
 	rm -rf dist
@@ -80,24 +85,46 @@ dependency-audit: bootstrap
 	$(UV_RUN) pip-audit --disable-pip --requirement .dev/tmp/python-audit-requirements.txt --progress-spinner off
 	$(PNPM) audit --audit-level=low
 
-dev\:preflight: bootstrap
+dev-preflight: bootstrap
 	$(DEV) preflight
 
-dev\:e2e-prepare: build-web evidence-check
+dev-e2e-prepare: build-web evidence-check
 
-dev\:e2e-server: dev\:e2e-prepare
+dev-e2e-server: dev-e2e-prepare
 	$(DEV) up
 
-dev\:up: dev\:e2e-server
+dev-up: dev-e2e-server
 
-dev\:health: bootstrap
+dev-health: bootstrap
 	$(DEV) health
 
-dev\:down:
+dev-down:
 	@test -x ./.venv/bin/python || { printf '%s\n' '[error] repository Python is unavailable; cannot run owned teardown' >&2; exit 1; }
 	$(DEV) down
 
-run-local: dev\:up
+# Public colon-form entry points. GNU Make 3.81 unescapes `\:` only in the target
+# field: the same text in a prerequisite list names a *different* target, so a
+# `dev\:up: dev\:e2e-server` rule reports success without running anything. Each
+# public alias therefore carries its own recipe and delegates by recursive make.
+dev\:preflight: FORCE
+	@$(MAKE) --no-print-directory dev-preflight
+
+dev\:e2e-prepare: FORCE
+	@$(MAKE) --no-print-directory dev-e2e-prepare
+
+dev\:e2e-server: FORCE
+	@$(MAKE) --no-print-directory dev-e2e-server
+
+dev\:up: FORCE
+	@$(MAKE) --no-print-directory dev-up
+
+dev\:health: FORCE
+	@$(MAKE) --no-print-directory dev-health
+
+dev\:down: FORCE
+	@$(MAKE) --no-print-directory dev-down
+
+run-local: dev-up
 	@printf '%s\n' \
 		'[ok] API: http://127.0.0.1:4130' \
 		'[ok] viewer: http://127.0.0.1:4131' \
@@ -127,7 +154,7 @@ dev-contract: build evidence-check
 
 test-integration: dev-contract
 
-test-e2e: dev\:e2e-prepare
+test-e2e: dev-e2e-prepare
 	@set -eu; \
 		status=0; \
 		token=.dev/tmp/test-e2e-owner-$$$$.json; \

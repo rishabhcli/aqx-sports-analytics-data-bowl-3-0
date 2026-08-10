@@ -7,13 +7,5 @@
     "node": "24.19.0",
     "pnpm": "11.9.0"
   },
-  "scripts": {
-    "build:web": "pnpm --dir apps/web build",
-    "check:web": "pnpm --dir apps/web format:check && pnpm --dir apps/web lint && pnpm --dir apps/web typecheck",
-    "format:web": "pnpm --dir apps/web format",
-    "format:check:web": "pnpm --dir apps/web format:check",
-    "test:web": "pnpm --dir apps/web test",
-    "test:e2e": "pnpm --dir apps/web test:e2e",
-    "audit:web": "pnpm audit --audit-level high"
-  }
+  "//scripts": "Intentionally absent. Every workspace command is invoked through the Makefile with ./scripts/toolchain.sh, so no script here can re-enter an unpinned package manager."
 }

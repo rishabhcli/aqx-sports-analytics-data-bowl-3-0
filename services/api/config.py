@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from enum import StrEnum
 from ipaddress import IPv4Address
 from pathlib import Path
@@ -13,6 +14,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPOSITORY_ROOT: Final = Path(__file__).resolve().parents[2]
 PRIVATE_ARTIFACT_ROOT: Final = Path(".dev/artifacts")
+CANONICAL_PORT_PATTERN: Final = re.compile(r"\A(?:0|[1-9][0-9]{0,4})\Z", re.ASCII)
 
 
 def _expected_artifact_root() -> Path:
@@ -53,6 +55,23 @@ class ApiSettings(BaseSettings):
         validation_alias="AQX_DEV_INSTANCE_ID",
     )
     artifact_root: Path = Field(default_factory=_expected_artifact_root)
+
+    @field_validator("port", mode="before")
+    @classmethod
+    def parse_canonical_port(cls, value: object) -> object:
+        """Read the port from its environment string without widening the exact-port rule.
+
+        The process environment can only carry text, so the supervisor hands this
+        setting `"4130"`. Parsing happens here and nowhere else: a canonical
+        unsigned decimal becomes an integer, everything else is refused, and the
+        `Literal[4130]` annotation still decides which single port is admitted.
+        """
+        if not isinstance(value, str):
+            return value
+        if CANONICAL_PORT_PATTERN.match(value) is None:
+            msg = "port must be a canonical unsigned decimal integer without padding or signs"
+            raise ValueError(msg)
+        return int(value)
 
     @field_validator("artifact_root", mode="before")
     @classmethod

@@ -1,5 +1,42 @@
 {
-  "artifacts": [],
+  "artifacts": [
+    {
+      "bytes": 693129,
+      "media_type": "application/json",
+      "path": "dependencies/dependency-audit.json",
+      "sha256": "2f484ec7883448195da81736ea1e3ee8df10884747f70d84b977b5925b73e350"
+    },
+    {
+      "bytes": 3869,
+      "media_type": "application/json",
+      "path": "dependencies/dependency-audit.json.meta.json",
+      "sha256": "12edd4494b934af61ce85759e18555af51df5be40aa459265fa74f72bb131bcb"
+    },
+    {
+      "bytes": 3809,
+      "media_type": "text/markdown",
+      "path": "dependencies/dependency-audit.md",
+      "sha256": "ae49019056f92efe80328c3d04a30f78793bdf85f131b9e88685ebc8a9654262"
+    },
+    {
+      "bytes": 3862,
+      "media_type": "application/json",
+      "path": "dependencies/dependency-audit.md.meta.json",
+      "sha256": "7fde1295f0e067b3d550daec3d1d4cc247c032b796b038f449f3a3f960550e52"
+    },
+    {
+      "bytes": 174,
+      "media_type": "text/plain",
+      "path": "dependencies/dependency-audit.sha256",
+      "sha256": "63eb7d4f9b6a6e8f037b5d4082f300c6c90daeb6019b028d040f35186726ff93"
+    },
+    {
+      "bytes": 3862,
+      "media_type": "application/json",
+      "path": "dependencies/dependency-audit.sha256.meta.json",
+      "sha256": "17892751bb93c2cf5324f9fd5ec3c3ddd8232d22a2edc806b9c84247302fe3c6"
+    }
+  ],
   "producer_command": "make evidence-manifest",
   "schema_version": "evidence-manifest/v1",
   "seed": "none"

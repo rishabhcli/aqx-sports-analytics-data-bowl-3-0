@@ -1,0 +1,113 @@
+{
+  "claim_ids": [
+    "SM-DEPS-001"
+  ],
+  "environment": {
+    "architecture": "arm64",
+    "os": "macos-27.0",
+    "support_matrix_id": "SM-ENV-001"
+  },
+  "generated_at_utc": "2026-08-10T13:16:54Z",
+  "inputs": [
+    {
+      "path": ".github/workflows/verify-all.yml",
+      "sha256": "95c5df27c4a85c91918fece2c89f09f2d5e015b772365f484203d2634d0e72e7"
+    },
+    {
+      "path": ".node-version",
+      "sha256": "7e8a2fa94951112b894a3dbe3d05efef5e9263741fa49125f0a70f40fedab4cc"
+    },
+    {
+      "path": ".npmrc",
+      "sha256": "b923e4e197d70b36119cb868780f2723e2ddc1bc740bf25dbfad94a8ab1b2e32"
+    },
+    {
+      "path": ".python-version",
+      "sha256": "861b3dd8083d28f336ef70f6755bc399538ddad627b1d095820ca34cb953cf14"
+    },
+    {
+      "path": "Makefile",
+      "sha256": "c8c1f3ff6e676c9f20293974ebe2ba10e689bb5d4f1ca6c7ab2443a793e946c5"
+    },
+    {
+      "path": "SUPPORT_MATRIX.md",
+      "sha256": "be208eaaa61d0b6e9894be587bd6c489264517800fc7f33642fde88fdf022c40"
+    },
+    {
+      "path": "adr/ADR-0001-python-fastapi-react-toolchain.md",
+      "sha256": "569095548beda875a16b1e14f733a14bbc1cbdb7db7d4b4627dee5dd1a8a5b5e"
+    },
+    {
+      "path": "apps/web/package.json",
+      "sha256": "b40f14938f38dfe2505af3cb7cf47f5f1c28893c0e29eccceaa4a3c95f1ec8d0"
+    },
+    {
+      "path": "apps/web/playwright-browser-lock.json",
+      "sha256": "6ad560285165b61621bd200bb0d4e4cb34e8219b8321baf612ddf220e8c59d12"
+    },
+    {
+      "path": "docs/DEPENDENCY_REGISTER.md",
+      "sha256": "77dcce78bf97811b73493cea8556ec62acaded9b36e20fa7064413694c6b3f89"
+    },
+    {
+      "path": "package.json",
+      "sha256": "af57ec8ce0451b50cae4854b8a425f141766f713c1fa6c9583ffcaf2f81d8d49"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "sha256": "3a0cbd170234c3e8ae8a39365fc71ec8481d18828af793b1a0be57f5008042d8"
+    },
+    {
+      "path": "pnpm-workspace.yaml",
+      "sha256": "45abd2604bb2888b25fed19d8aec4fba8c897063304d3debc75631d16c3c0a60"
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "af7f0257f7c3cce89826c252f781479c7c8cc84b77879decdaca24dda33fda2d"
+    },
+    {
+      "path": "scripts/dependency_audit.py",
+      "sha256": "b86921dd55b19fa925d3a0ca2d841be5cf3f806ccb93b8c83cc0ea66873546d3"
+    },
+    {
+      "path": "scripts/install_playwright_browsers.py",
+      "sha256": "beb124f2ae14ad8db53b7fe39dc15f33cd7061340310990bce64ea9ee6d6a352"
+    },
+    {
+      "path": "scripts/toolchain.sh",
+      "sha256": "950c8e9b5903bdacd43bd9e47cab2ef6422be1fac4e4b20a910847718d0be756"
+    },
+    {
+      "path": "uv.lock",
+      "sha256": "74c7e3f8367f87078988f86563ddede8ad7352f39b3c57cdb23aed40c2d3d7b6"
+    }
+  ],
+  "outputs": [
+    {
+      "bytes": 693129,
+      "media_type": "application/json",
+      "path": "dependencies/dependency-audit.json",
+      "sha256": "2f484ec7883448195da81736ea1e3ee8df10884747f70d84b977b5925b73e350"
+    }
+  ],
+  "producer_command": "./scripts/toolchain.sh uv run --locked python scripts/dependency_audit.py --update",
+  "producer_exit_code": 0,
+  "sanitization": {
+    "command": "./scripts/toolchain.sh uv run --locked python scripts/dependency_audit.py --update",
+    "result": "passed"
+  },
+  "schema_version": "evidence-metadata/v1",
+  "seed": {
+    "reason_if_none": "The dependency audit is deterministic and consumes no random source.",
+    "value": "none"
+  },
+  "source_commit": "22916f173ff0dcb53951f815e5241e24469d5dce",
+  "source_tree": "clean",
+  "threshold_or_oracle": "dependency-audit/oracle-v1: exact direct declarations and immutable action refs; complete hashed registry lock closure; complete nonblocking manual reviews; generated_at_utc equals the latest exact-version advisory assessment snapshot; conditional records permit local bootstrap only and block release",
+  "toolchain": {
+    "node": "not-used",
+    "pnpm": "not-used",
+    "python": "3.13.15",
+    "uv": "0.12.3"
+  }
+}

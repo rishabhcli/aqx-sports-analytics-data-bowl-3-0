@@ -106,13 +106,19 @@ def _private_marker_directory(tmp_path: Path) -> Path:
     return marker_directory
 
 
-def test_config_uses_a_random_session_url_and_never_reuses_a_generic_2xx() -> None:
-    """A foreign catch-all 2xx can fail startup but can never authorize test reuse."""
+def test_config_uses_an_inherited_session_url_and_never_reuses_a_generic_2xx() -> None:
+    """A foreign catch-all 2xx can fail startup but can never authorize test reuse.
+
+    The identity must be inherited rather than minted here: Playwright evaluates
+    this config once per process, so a locally generated value would differ
+    between the runner and every worker and no bridge would have published it.
+    """
     source = (playwright_webserver.REPOSITORY_ROOT / "apps/web/playwright.config.ts").read_text(
         encoding="utf-8"
     )
 
-    assert "randomUUID()" in source
+    assert "randomUUID" not in source
+    assert "process.env.AQX_PLAYWRIGHT_SESSION_ID" in source
     assert "/health/playwright/${playwrightSessionId}" in source
     assert "reuseExistingServer: false" in source
     assert "execFileSync" not in source

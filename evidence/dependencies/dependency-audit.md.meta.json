@@ -27,7 +27,7 @@
     },
     {
       "path": "Makefile",
-      "sha256": "89665de33672b4a0d9dac440a60e98845e785e71364ba150c1b5f817a833c02b"
+      "sha256": "c80bae49aa0c05133b07da411ec7a3d5d94bf3968b2ae9b0ea1b5c40624c00f9"
     },
     {
       "path": "SUPPORT_MATRIX.md",
@@ -87,7 +87,7 @@
       "bytes": 3809,
       "media_type": "text/markdown",
       "path": "dependencies/dependency-audit.md",
-      "sha256": "982448f043ab36a1b52be5b7dc55fc0bcb87ecdc19527e9ea23169c13d897b3c"
+      "sha256": "dfb820496c31ec0ea24436659afdaaf77d30ee7b5ad2f007435323ac8d66e4a1"
     }
   ],
   "producer_command": "./scripts/toolchain.sh uv run --locked python scripts/dependency_audit.py --update",
@@ -101,7 +101,7 @@
     "reason_if_none": "The dependency audit is deterministic and consumes no random source.",
     "value": "none"
   },
-  "source_commit": "5a74d5cfb5c77528a76d90dbeb0ed6847e6867d2",
+  "source_commit": "6195d97902d2e62206bfa259bc24b3c10b2f8bf2",
   "source_tree": "clean",
   "threshold_or_oracle": "dependency-audit/oracle-v1: exact direct declarations and immutable action refs; complete hashed registry lock closure; complete nonblocking manual reviews; generated_at_utc equals the latest exact-version advisory assessment snapshot; conditional records permit local bootstrap only and block release",
   "toolchain": {

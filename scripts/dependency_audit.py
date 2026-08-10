@@ -3774,6 +3774,29 @@ def _source_commit(root: Path) -> str:
     return commit
 
 
+def _source_input_commit(root: Path, source_files: Sequence[Mapping[str, str]]) -> str:
+    """Return the newest commit that changed a recorded dependency source input.
+
+    HEAD cannot be used for this field. The evidence records the value, so the
+    commit that admits the evidence would always contradict what the evidence
+    says, and no sequence of committed commands could leave `--check` green.
+    Binding the field to the inputs the evidence actually describes keeps the
+    provenance exact while making the gate satisfiable: admitting regenerated
+    evidence changes nothing under `evidence/`'s own paths, and touching any
+    recorded input moves the value and forces regeneration.
+    """
+    paths = sorted({str(entry["path"]) for entry in source_files})
+    if not paths:
+        raise DependencyAuditError("dependency evidence records no source input")
+    commit = _decode_utf8(
+        _git_command(root, "rev-list", "--max-count=1", "HEAD", "--", *paths),
+        "Git source input revision",
+    ).strip()
+    if _ACTION_SHA_PATTERN.fullmatch(commit) is None:
+        raise DependencyAuditError("recorded dependency source inputs have no commit")
+    return commit
+
+
 def _source_file_digests(
     root: Path,
     *,
@@ -4056,8 +4079,8 @@ def _build_evidence_outputs(
         root,
         final_register=final_register,
     )
-    source_commit = _source_commit(root)
-    _require_clean_source_tree(root, final_register, source_commit)
+    _require_clean_source_tree(root, final_register, _source_commit(root))
+    source_commit = _source_input_commit(root, source_files)
     closure = _dependency_closure(root, entries)
     nodes = closure["nodes"]
     edges = closure["edges"]

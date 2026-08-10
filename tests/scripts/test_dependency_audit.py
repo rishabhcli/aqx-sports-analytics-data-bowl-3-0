@@ -448,6 +448,47 @@ def test_check_is_nonmutating_when_register_matches(tmp_path: Path) -> None:
     assert register.read_bytes() == before
 
 
+def test_admitting_generated_evidence_leaves_check_green(tmp_path: Path) -> None:
+    """The gate must be reachable: committing the evidence cannot invalidate it.
+
+    Recording HEAD would make the field self-contradicting, because the commit
+    that admits the evidence is not the commit the evidence was generated at.
+    """
+    root = _complete_repository(tmp_path)
+    generated = {
+        path: (root / path).read_bytes()
+        for path in (
+            dependency_audit.DEPENDENCY_EVIDENCE_JSON,
+            dependency_audit.DEPENDENCY_EVIDENCE_MARKDOWN,
+            dependency_audit.DEPENDENCY_EVIDENCE_DIGESTS,
+            dependency_audit.DEPENDENCY_EVIDENCE_JSON_METADATA,
+        )
+    }
+    source_commit_at_generation = _git_head(root)
+
+    _commit_repository(root)
+
+    assert _git_head(root) != source_commit_at_generation
+    assert len(dependency_audit.check_register(root)) == EXPECTED_ENTRY_COUNT
+    assert {path: (root / path).read_bytes() for path in generated} == generated
+
+
+def test_changing_a_recorded_source_input_invalidates_admitted_evidence(
+    tmp_path: Path,
+) -> None:
+    """Source-input provenance must still move when an audited input changes."""
+    root = _complete_repository(tmp_path)
+    _commit_repository(root)
+    admitted = (root / dependency_audit.DEPENDENCY_EVIDENCE_JSON).read_bytes()
+    _replace(root / "Makefile", "verify-all", "verify-all # audited change")
+    _commit_repository(root)
+
+    with pytest.raises(dependency_audit.DependencyAuditError, match="stale or altered"):
+        dependency_audit.check_register(root)
+
+    assert (root / dependency_audit.DEPENDENCY_EVIDENCE_JSON).read_bytes() == admitted
+
+
 def test_check_rejects_stale_generated_block_without_mutation(tmp_path: Path) -> None:
     """A stale checked-in block is a failure and check mode never repairs it."""
     root = _complete_repository(tmp_path)

@@ -368,6 +368,70 @@ def test_valid_real_style_framework_symlinks_extract_inside_staging(
     )
 
 
+def _installed_fixture(repository_tmp: Path) -> tuple[installer.BrowserArtifact, Path, Path]:
+    """Extract one verified archive into a cache leaf named like a real install."""
+    archive_path = repository_tmp / "installed.zip"
+    _write_zip(archive_path, [(_regular_info("chrome/binary", executable=True), b"binary")])
+    artifact = _artifact_for(archive_path)
+    cache = repository_tmp / "cache"
+    cache.mkdir(mode=0o700)
+    snapshot = os.open(archive_path, os.O_RDONLY | os.O_CLOEXEC)
+    scratch = os.open(repository_tmp, installer._directory_flags())
+    try:
+        installer._extract_to_staging(artifact, snapshot, scratch, artifact.installation_name)
+    finally:
+        os.close(scratch)
+        os.close(snapshot)
+    shutil.move(repository_tmp / artifact.installation_name, cache / artifact.installation_name)
+    return artifact, archive_path, cache
+
+
+def _tree_matches(artifact: installer.BrowserArtifact, archive_path: Path, cache: Path) -> bool:
+    snapshot = os.open(archive_path, os.O_RDONLY | os.O_CLOEXEC)
+    browser_cache = os.open(cache, installer._directory_flags())
+    try:
+        return installer._installed_tree_matches(artifact, snapshot, browser_cache)
+    finally:
+        os.close(browser_cache)
+        os.close(snapshot)
+
+
+def test_installed_tree_stays_valid_after_playwright_validates_dependencies(
+    repository_tmp: Path,
+) -> None:
+    """Using the browser once must not make the next install look tampered with."""
+    artifact, archive_path, cache = _installed_fixture(repository_tmp)
+    assert _tree_matches(artifact, archive_path, cache)
+
+    marker = cache / artifact.installation_name / "DEPENDENCIES_VALIDATED"
+    marker.write_bytes(b"")
+    marker.chmod(0o600)
+
+    assert _tree_matches(artifact, archive_path, cache)
+
+
+@pytest.mark.parametrize(
+    ("name", "payload"),
+    [
+        ("payload.sh", b"#!/bin/sh\n"),
+        ("DEPENDENCIES_VALIDATED_EXTRA", b""),
+        ("DEPENDENCIES_VALIDATED", b"x" * (installer.RUNTIME_MARKER_MAX_BYTES + 1)),
+    ],
+)
+def test_installed_tree_refuses_any_other_added_file(
+    repository_tmp: Path,
+    name: str,
+    payload: bytes,
+) -> None:
+    """Only the admitted Playwright marker is tolerated; anything else is drift."""
+    artifact, archive_path, cache = _installed_fixture(repository_tmp)
+    added = cache / artifact.installation_name / name
+    added.write_bytes(payload)
+    added.chmod(0o600)
+
+    assert not _tree_matches(artifact, archive_path, cache)
+
+
 @pytest.mark.parametrize(
     "unsafe_name",
     [

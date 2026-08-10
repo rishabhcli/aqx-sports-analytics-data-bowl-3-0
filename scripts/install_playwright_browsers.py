@@ -73,6 +73,12 @@ SHA256_HEX_LENGTH: Final = 64
 LOCK_ARTIFACT_COUNT: Final = 4
 MARKER_NAME: Final = ".aqx-browser-artifact.json"
 PLAYWRIGHT_MARKER_NAME: Final = "INSTALLATION_COMPLETE"
+# Playwright writes this empty top-level file into the browser directory the
+# first time it validates host dependencies. Without admitting it, an installed
+# tree that has been used once looks tampered with and the gate can only pass on
+# a machine that has never run it. Nothing else may appear.
+RUNTIME_MARKER_NAMES: Final = frozenset({"DEPENDENCIES_VALIDATED"})
+RUNTIME_MARKER_MAX_BYTES: Final = 1024
 SAFE_LEAF_PATTERN: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,199}\Z")
 HEX40_PATTERN: Final = re.compile(r"[0-9a-f]{40}\Z")
 IMAGE_OS_ENVIRONMENT: Final = "ImageOS"
@@ -1069,6 +1075,25 @@ def _marker_matches(root: int, artifact: BrowserArtifact) -> bool:
             os.close(complete)
 
 
+def _runtime_marker_is_admissible(root: int, name: str) -> bool:
+    """Accept one small owner-only Playwright marker written after installation."""
+    if name not in RUNTIME_MARKER_NAMES:
+        return False
+    try:
+        descriptor = os.open(name, _regular_read_flags(), dir_fd=root)
+    except OSError:
+        return False
+    try:
+        metadata = os.fstat(descriptor)
+    finally:
+        os.close(descriptor)
+    return (
+        stat.S_ISREG(metadata.st_mode)
+        and metadata.st_uid == os.getuid()
+        and metadata.st_size <= RUNTIME_MARKER_MAX_BYTES
+    )
+
+
 def _installed_tree_matches(
     artifact: BrowserArtifact,
     snapshot: int,
@@ -1085,7 +1110,11 @@ def _installed_tree_matches(
         with _open_zip(snapshot) as source:
             if not all(_member_matches(root, source, info) for info in members):
                 return False
-        return _collect_tree_paths(root) == _expected_tree_paths(members)
+        actual = _collect_tree_paths(root)
+        unexpected = actual - _expected_tree_paths(members)
+        if not all(_runtime_marker_is_admissible(root, name) for name in unexpected):
+            return False
+        return actual - unexpected == _expected_tree_paths(members)
     except (OSError, UnicodeDecodeError, zipfile.BadZipFile, BrowserInstallError):
         return False
     finally:

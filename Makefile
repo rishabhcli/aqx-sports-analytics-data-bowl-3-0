@@ -175,7 +175,9 @@ test-e2e: dev-e2e-prepare
 		trap 'status=130; cleanup' HUP INT TERM; \
 		$(DEV) preflight; \
 		$(PLAYWRIGHT_ENV) ./.venv/bin/python scripts/install_playwright_browsers.py; \
-		$(PLAYWRIGHT_ENV) $(PNPM) --dir apps/web test:e2e
+		session_id="$$(./.venv/bin/python -c 'import uuid; print(uuid.uuid4())')"; \
+		AQX_PLAYWRIGHT_SESSION_ID="$$session_id" \
+			$(PLAYWRIGHT_ENV) $(PNPM) --dir apps/web test:e2e
 
 verify-all: bootstrap format-check lint typecheck test build dependency-audit test-integration test-e2e evidence-check
 	@printf '%s\n' '[ok] verify-all: configured format, lint, type, test, build, dependency, lifecycle, browser, and evidence gates passed'

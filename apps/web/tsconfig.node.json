@@ -15,6 +15,7 @@
     "playwright.config.ts",
     "runtime-boundary.ts",
     "vite.config.ts",
+    "tests/*.ts",
     "tests/e2e/**/*.ts"
   ]
 }

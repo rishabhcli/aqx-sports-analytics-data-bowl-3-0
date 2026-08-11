@@ -11,7 +11,7 @@
   "inputs": [
     {
       "path": ".github/workflows/verify-all.yml",
-      "sha256": "95c5df27c4a85c91918fece2c89f09f2d5e015b772365f484203d2634d0e72e7"
+      "sha256": "94bb46bb794775034ee661c9812812a6b5a7be147738d5bbfffd1730616a1157"
     },
     {
       "path": ".node-version",
@@ -87,7 +87,7 @@
       "bytes": 174,
       "media_type": "text/plain",
       "path": "dependencies/dependency-audit.sha256",
-      "sha256": "d6f651b4698e94f09d55875db2f261c84b9e83d1e89b1e7e52e58d5e87cdcef8"
+      "sha256": "5ab41f37cfc16d3f2ab55df08729f7be6c6c771a00b4f2c2046694a2128fdf64"
     }
   ],
   "producer_command": "./scripts/toolchain.sh uv run --locked python scripts/dependency_audit.py --update",
@@ -101,7 +101,7 @@
     "reason_if_none": "The dependency audit is deterministic and consumes no random source.",
     "value": "none"
   },
-  "source_commit": "b874f2e3f451b0ffe495a6ead66a6173e95dde97",
+  "source_commit": "08e1bfb3d4c1870ae74d926408da028c09a05194",
   "source_tree": "clean",
   "threshold_or_oracle": "dependency-audit/oracle-v1: exact direct declarations and immutable action refs; complete hashed registry lock closure; complete nonblocking manual reviews; generated_at_utc equals the latest exact-version advisory assessment snapshot; conditional records permit local bootstrap only and block release",
   "toolchain": {

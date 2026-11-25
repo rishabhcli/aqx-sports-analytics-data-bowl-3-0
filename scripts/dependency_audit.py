@@ -1713,7 +1713,11 @@ def _system_entries(root: Path) -> tuple[InventoryEntry, ...]:
             owners=("SUPPORT_MATRIX.md SM-ENV-001/SM-ENV-002", "Makefile"),
             declared_spec=runtime_matrix,
             resolved_version=runtime_matrix,
-            proof=f"current platform probe passed GNU Make {expected_runtime}",
+            # Deliberately not the probed host version. This row is committed,
+            # so naming the producing platform would make the generated block
+            # disagree with itself between the development host and the release
+            # runner. The probe above is the enforcement; this is the claim.
+            proof="every declared platform runtime is probed against the support matrix",
         ),
     )
 
@@ -3946,29 +3950,26 @@ def _require_clean_source_tree(root: Path, final_register: bytes, source_commit:
 
 
 def _evidence_environment() -> dict[str, str]:
+    """Describe the environments this evidence holds for, not the host that ran it.
+
+    The inventory, closure and oracle are pure functions of committed manifests
+    and locks, so the artifact is byte-identical on every admitted platform.
+    Recording the producing host instead would make the committed evidence
+    disagree with itself between the development host and the release runner,
+    and the gate could only ever pass on whichever machine happened to write it.
+    The producing host is still required to be inside the support matrix.
+    """
     system = platform.system()
+    if system not in {"Darwin", "Linux"}:
+        raise DependencyAuditError("dependency evidence environment is outside the support matrix")
     machine = platform.machine().casefold()
     architecture = {"aarch64": "arm64", "amd64": "x86_64"}.get(machine, machine)
-    if system == "Darwin":
-        version = platform.mac_ver()[0]
-        if not version:
-            raise DependencyAuditError("macOS version cannot be recorded for dependency evidence")
-        support_matrix_id = "SM-ENV-001"
-        operating_system = f"macos-{version}"
-    elif system == "Linux":
-        version = platform.release()
-        if not version:
-            raise DependencyAuditError("Linux version cannot be recorded for dependency evidence")
-        support_matrix_id = "SM-ENV-002"
-        operating_system = f"linux-{version}"
-    else:
+    if (system, architecture) not in _GNU_MAKE_RUNTIME_BY_PLATFORM:
         raise DependencyAuditError("dependency evidence environment is outside the support matrix")
-    if not architecture:
-        raise DependencyAuditError("dependency evidence architecture cannot be recorded")
     return {
-        "support_matrix_id": support_matrix_id,
-        "os": operating_system,
-        "architecture": architecture,
+        "support_matrix_id": "SM-ENV-001,SM-ENV-002",
+        "os": "platform-independent",
+        "architecture": "platform-independent",
     }
 
 

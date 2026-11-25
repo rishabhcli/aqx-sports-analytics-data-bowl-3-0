@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import platform
 import shutil
 import stat
 import subprocess
@@ -487,6 +488,44 @@ def test_changing_a_recorded_source_input_invalidates_admitted_evidence(
         dependency_audit.check_register(root)
 
     assert (root / dependency_audit.DEPENDENCY_EVIDENCE_JSON).read_bytes() == admitted
+
+
+def test_generated_evidence_is_byte_identical_on_every_admitted_platform(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A committed artifact cannot describe the host that happened to write it.
+
+    The development host and the release runner are different platforms, so any
+    host-specific byte in this evidence would make the gate pass on exactly one
+    machine and fail on the other.
+    """
+    root = _complete_repository(tmp_path)
+    produced_here = {
+        path: (root / path).read_bytes()
+        for path in (
+            dependency_audit.DEPENDENCY_EVIDENCE_JSON,
+            dependency_audit.DEPENDENCY_EVIDENCE_MARKDOWN,
+            dependency_audit.DEPENDENCY_EVIDENCE_DIGESTS,
+            dependency_audit.DEPENDENCY_EVIDENCE_JSON_METADATA,
+        )
+    }
+    other_platform = next(
+        key
+        for key in dependency_audit._GNU_MAKE_RUNTIME_BY_PLATFORM  # noqa: SLF001
+        if key != (platform.system(), platform.machine())
+    )
+    monkeypatch.setattr("scripts.dependency_audit.platform.system", lambda: other_platform[0])
+    monkeypatch.setattr("scripts.dependency_audit.platform.machine", lambda: other_platform[1])
+    monkeypatch.setattr(
+        dependency_audit,
+        "_probe_gnu_make_version",
+        lambda: dependency_audit._GNU_MAKE_RUNTIME_BY_PLATFORM[other_platform],  # noqa: SLF001
+    )
+
+    dependency_audit.update_register(root)
+
+    assert {path: (root / path).read_bytes() for path in produced_here} == produced_here
 
 
 def test_check_rejects_stale_generated_block_without_mutation(tmp_path: Path) -> None:
